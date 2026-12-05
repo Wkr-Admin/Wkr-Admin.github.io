@@ -1,0 +1,517 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>Wikara — Restaurant Management System</title>
+  <link rel="icon" type="image/png" href="assets/Wikara-Favicon.png" />
+  <link rel="stylesheet" href="css/style.css" />
+</head>
+<body>
+
+  <!-- =========================================================
+       1. LOGIN SCREEN (Tampilan Mewah & Proteksi Penuh)
+       ========================================================= -->
+  <main id="login-screen" class="login-screen">
+    <div class="login-card">
+      <div class="login-logo">
+        <div class="logo-mark">
+          <img src="assets/Wikara-Icon.png" alt="Wikara Logo" />
+        </div>
+        <div>
+          <span class="eyebrow">WIKARA CAFFE &amp; RESTO</span>
+          <h1>Admin &amp; POS Portal</h1>
+        </div>
+      </div>
+
+      <p class="login-desc">
+        Masuk menggunakan akun staf atau admin terdaftar untuk mengakses sistem operasional restoran.
+      </p>
+
+      <div id="login-error" class="alert-box alert-danger" hidden></div>
+
+      <form id="login-form" autocomplete="off">
+        <div class="field">
+          <label for="login-username">Username Admin</label>
+          <input type="text" id="login-username" placeholder="Masukkan username (cth: adminwkr)" required />
+        </div>
+
+        <div class="field">
+          <label for="login-password">Password</label>
+          <div class="password-wrap">
+            <input type="password" id="login-password" placeholder="••••••••" required />
+            <button type="button" id="toggle-password" class="btn-icon-ghost" aria-label="Tampilkan password">
+              Lihat
+            </button>
+          </div>
+        </div>
+
+        <button type="submit" id="login-submit-btn" class="btn btn-gold btn-full">
+          Masuk ke Sistem
+        </button>
+      </form>
+
+      <div class="login-meta">
+        <div class="meta-chip">
+          <span class="dot-online"></span>
+          <span>Device: <strong data-device-id>-</strong></span>
+        </div>
+        <span class="hint-text">Default: <code>adminwkr</code> / <code>admin123</code></span>
+      </div>
+    </div>
+  </main>
+
+  <!-- =========================================================
+       2. ADMIN SHELL TERPROTEKSI (Hidden sebelum login valid)
+       ========================================================= -->
+  <div id="admin-shell" class="shell" hidden>
+    <!-- Sidebar Desktop -->
+    <aside class="sidebar">
+      <div class="sidebar-header">
+        <div class="logo-mark sm">
+          <img src="assets/Wikara-Icon.png" alt="Wikara Logo" />
+        </div>
+        <div>
+          <div class="brand-title">WIKARA</div>
+          <div class="brand-sub">Management System</div>
+        </div>
+      </div>
+
+      <nav class="nav-list" aria-label="Navigasi Utama">
+        <button type="button" data-nav="dashboard" class="nav-btn active">
+          <span class="nav-icon">◈</span> Dashboard
+        </button>
+        <button type="button" data-nav="transaksi-baru" class="nav-btn">
+          <span class="nav-icon">＋</span> Transaksi Baru
+        </button>
+        <button type="button" data-nav="riwayat" class="nav-btn">
+          <span class="nav-icon">☰</span> Riwayat Transaksi
+        </button>
+        <button type="button" data-nav="menu" class="nav-btn">
+          <span class="nav-icon">❖</span> Kelola Menu
+        </button>
+        <button type="button" data-nav="laporan" class="nav-btn">
+          <span class="nav-icon">▤</span> Laporan Pemasukan
+        </button>
+        <button type="button" data-nav="pengaturan" class="nav-btn">
+          <span class="nav-icon">⚙</span> Pengaturan
+        </button>
+      </nav>
+
+      <div class="sidebar-footer">
+        <div class="profile-box">
+          <div class="avatar-circle" data-admin-initial>W</div>
+          <div class="profile-info">
+            <div class="profile-name" data-admin-name>-</div>
+            <div class="profile-role"><span data-admin-role>-</span> • <span data-device-id>-</span></div>
+          </div>
+        </div>
+        <button type="button" data-action="logout" class="btn btn-danger-soft btn-full">
+          Logout
+        </button>
+      </div>
+    </aside>
+
+    <!-- Area Utama -->
+    <div class="workspace">
+      <!-- Topbar -->
+      <header class="topbar">
+        <div class="topbar-left">
+          <span class="mobile-brand">WIKARA</span>
+          <h2 id="page-title">Dashboard</h2>
+        </div>
+
+        <div class="topbar-right">
+          <div class="pill-badge" title="Identitas Perangkat untuk 1 Draft Lock">
+            <span class="dot-online"></span>
+            <span data-device-id>-</span>
+          </div>
+          <div class="pill-badge hide-mobile">
+            <span data-admin-name>-</span> (<span data-admin-role>-</span>)
+          </div>
+          <button type="button" data-action="logout" class="btn btn-danger-soft btn-sm hide-mobile">
+            Keluar
+          </button>
+        </div>
+      </header>
+
+      <!-- Konten Halaman -->
+      <main class="page-body">
+        <!-- 1. Dashboard -->
+        <section data-page="dashboard">
+          <div class="banner-card" style="display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:14px;">
+            <div>
+              <span class="eyebrow">OPERASIONAL REAL-TIME • WIKARA POS</span>
+              <h3>Selamat datang kembali, <span data-admin-name>Admin</span></h3>
+              <p>Perangkat <strong data-device-id>-</strong> terhubung. Pantau omzet hari ini, antrean pesanan aktif, dan peringatan stok menu secara langsung.</p>
+            </div>
+            <div style="display:flex; flex-wrap:wrap; gap:8px;">
+              <button type="button" onclick="WikaraDashboard.refresh()" class="btn btn-outline btn-sm">
+                ↻ Refresh
+              </button>
+              <button type="button" data-nav="transaksi-baru" class="btn btn-gold">
+                ＋ Buka Kasir (POS)
+              </button>
+            </div>
+          </div>
+
+          <!-- 4 Kartu KPI Utama -->
+          <div class="kpi-grid">
+            <div class="kpi-card">
+              <span class="kpi-label">Omzet Hari Ini (Selesai)</span>
+              <div id="dash-omzet-today" class="kpi-value">Rp 0</div>
+              <span id="dash-omzet-sub" class="kpi-note">0 transaksi selesai hari ini</span>
+            </div>
+            <div class="kpi-card">
+              <span class="kpi-label">Total Omzet Keseluruhan</span>
+              <div id="dash-omzet-all" class="kpi-value">Rp 0</div>
+              <span id="dash-trx-all-sub" class="kpi-note">0 transaksi lunas &amp; selesai</span>
+            </div>
+            <div class="kpi-card">
+              <span class="kpi-label">Antrean Pesanan Aktif</span>
+              <div id="dash-active-orders" class="kpi-value">0</div>
+              <span id="dash-active-sub" class="kpi-note">Sedang diproses di dapur</span>
+            </div>
+            <div class="kpi-card">
+              <span class="kpi-label">Peringatan Stok Menu</span>
+              <div id="dash-low-stock" class="kpi-value">0</div>
+              <span id="dash-stock-sub" class="kpi-note">Menu stok menipis (&le; 5) atau habis</span>
+            </div>
+          </div>
+
+          <!-- 2 Panel Operasional: Antrean Aktif & Peringatan Stok -->
+          <div style="display:grid; grid-template-columns:repeat(auto-fit, minmax(300px, 1fr)); gap:16px; margin-top:18px;">
+            <!-- Antrean Pesanan Diproses -->
+            <div class="panel-card">
+              <div class="panel-head" style="display:flex; justify-content:space-between; align-items:center; gap:10px;">
+                <div>
+                  <h3>Antrean Pesanan Diproses</h3>
+                  <p>Pesanan aktif yang menunggu penyelesaian di dapur/kasir.</p>
+                </div>
+                <button type="button" data-nav="riwayat" class="btn btn-outline btn-sm">Semua</button>
+              </div>
+              <div id="dash-queue-list" style="display:flex; flex-direction:column; gap:10px; margin-top:12px;">
+                <p class="text-muted-sm">Memuat antrean pesanan...</p>
+              </div>
+            </div>
+
+            <!-- Peringatan Stok Menu Menipis / Habis -->
+            <div class="panel-card">
+              <div class="panel-head" style="display:flex; justify-content:space-between; align-items:center; gap:10px;">
+                <div>
+                  <h3>Peringatan Stok Menipis / Habis</h3>
+                  <p>Menu dengan sisa stok 5 porsi atau kurang.</p>
+                </div>
+                <button type="button" data-nav="menu" class="btn btn-outline btn-sm">Kelola Stok</button>
+              </div>
+              <div id="dash-stock-list" style="display:flex; flex-direction:column; gap:10px; margin-top:12px;">
+                <p class="text-muted-sm">Memuat status stok menu...</p>
+              </div>
+            </div>
+          </div>
+
+          <!-- Transaksi Selesai Terbaru -->
+          <div class="panel-card mt-20">
+            <div class="panel-head" style="display:flex; justify-content:space-between; align-items:center; gap:10px;">
+              <div>
+                <h3>Transaksi Selesai Terbaru</h3>
+                <p>5 transaksi terakhir yang sudah tercatat resmi di Google Sheets.</p>
+              </div>
+              <button type="button" data-nav="laporan" class="btn btn-outline btn-sm">Lihat Laporan</button>
+            </div>
+            <div class="table-wrap" style="margin-top:12px;">
+              <table class="data-table">
+                <thead>
+                  <tr>
+                    <th>Kode Struk</th>
+                    <th>Waktu</th>
+                    <th>Pelanggan</th>
+                    <th>Metode</th>
+                    <th>Total</th>
+                    <th>Status</th>
+                  </tr>
+                </thead>
+                <tbody id="dash-recent-tbody">
+                  <tr>
+                    <td colspan="6" style="text-align:center; padding:20px; opacity:0.7;">Memuat data transaksi...</td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </section>
+
+        <!-- 2. Transaksi Baru -->
+        <section data-page="transaksi-baru" hidden>
+          <div class="empty-module-card">
+            <span class="eyebrow">TAHAP 3 • POINT OF SALE</span>
+            <h3>Transaksi Baru &amp; Draft Lock</h3>
+            <p>Perangkat ini terdaftar dengan ID <strong data-device-id>-</strong>. Aturan <em>1 Device = 1 Draft Pesanan Aktif</em> sudah siap diterapkan pada modul kasir.</p>
+          </div>
+        </section>
+
+        <!-- 3. Riwayat Transaksi -->
+        <section data-page="riwayat" hidden>
+          <div class="empty-module-card">
+            <span class="eyebrow">TAHAP 4 • PENGELOLAAN PESANAN</span>
+            <h3>Riwayat Transaksi &amp; Alur Status</h3>
+            <p>Menampilkan daftar transaksi resmi dengan alur status wajib: <strong>Lunas → Sedang Dimasak → Orderan Selesai</strong>.</p>
+          </div>
+        </section>
+
+        <!-- 4. Kelola Menu -->
+        <section data-page="menu" hidden>
+          <div class="empty-module-card">
+            <span class="eyebrow">TAHAP 2 • KATALOG &amp; ADD-ONS</span>
+            <h3>Kelola Menu, Kategori &amp; Topping</h3>
+            <p>Modul CRUD menu, ketersediaan (Tersedia / Habis), visibilitas website customer, serta add-ons akan dibangun setelah fondasi login ini.</p>
+          </div>
+        </section>
+
+        <!-- 5. Laporan Pemasukan -->
+        <!-- 5. Laporan Pemasukan -->
+        <section data-page="laporan" hidden>
+          <!-- Header & Filter Bar -->
+          <div style="background:#141416; border:1px solid #26262a; border-radius:16px; padding:20px 22px; margin-bottom:18px; display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:14px;">
+            <div>
+              <h3 style="margin:0; font-size:1.15rem; font-weight:700; color:#f4f4f5;">Laporan Pemasukan Restoran</h3>
+              <p style="margin:4px 0 0; font-size:0.84rem; color:#8e8e98;">Rekap pendapatan bersih transaksi lunas, metode bayar, dan performa menu.</p>
+            </div>
+
+            <div style="display:flex; flex-wrap:wrap; align-items:center; gap:8px;">
+              <select id="laporan-preset" onchange="WikaraLaporan.applyPreset(this.value)"
+                style="background:#1c1c20; color:#f4f4f5; border:1px solid #2e2e34; border-radius:10px; padding:8px 12px; font-size:0.84rem; outline:none; cursor:pointer;">
+                <option value="today">Hari Ini</option>
+                <option value="7days" selected>7 Hari Terakhir</option>
+                <option value="month">Bulan Ini</option>
+                <option value="all">Semua Waktu</option>
+                <option value="custom">Pilih Tanggal...</option>
+              </select>
+
+              <div id="laporan-custom-range" hidden style="display:none; align-items:center; gap:6px;">
+                <input type="date" id="laporan-start-date" onchange="WikaraLaporan.render()"
+                  style="background:#1c1c20; color:#f4f4f5; border:1px solid #2e2e34; border-radius:10px; padding:7px 10px; font-size:0.82rem;">
+                <span style="color:#71717a; font-size:0.8rem;">s/d</span>
+                <input type="date" id="laporan-end-date" onchange="WikaraLaporan.render()"
+                  style="background:#1c1c20; color:#f4f4f5; border:1px solid #2e2e34; border-radius:10px; padding:7px 10px; font-size:0.82rem;">
+              </div>
+
+              <button type="button" onclick="WikaraLaporan.refresh()"
+                style="background:#1e1e22; color:#e4e4e7; border:1px solid #323238; border-radius:10px; padding:8px 14px; font-size:0.84rem; font-weight:600; cursor:pointer;">
+                ↻ Refresh
+              </button>
+
+              <button type="button" onclick="WikaraLaporan.exportCSV()"
+                style="background:linear-gradient(135deg, #d97706, #b45309); color:#fff; border:1px solid #f59e0b44; border-radius:10px; padding:8px 15px; font-size:0.84rem; font-weight:600; cursor:pointer;">
+                ⬇ Export CSV
+              </button>
+            </div>
+          </div>
+
+          <!-- 4 Kartu KPI Utama -->
+          <div style="display:grid; grid-template-columns:repeat(auto-fit, minmax(220px, 1fr)); gap:14px; margin-bottom:18px;">
+            <div style="background:#141416; border:1px solid #26262a; border-left:3px solid #10b981; border-radius:14px; padding:18px 20px;">
+              <div style="font-size:0.72rem; font-weight:700; text-transform:uppercase; letter-spacing:0.06em; color:#8e8e98;">Total Omzet Bersih</div>
+              <div id="lap-total-omzet" style="margin:8px 0 4px; font-size:1.55rem; font-weight:800; color:#34d399; letter-spacing:-0.02em;">Rp 0</div>
+              <div id="lap-total-diskon" style="font-size:0.78rem; color:#71717a;">Diskon: Rp 0</div>
+            </div>
+
+            <div style="background:#141416; border:1px solid #26262a; border-left:3px solid #f59e0b; border-radius:14px; padding:18px 20px;">
+              <div style="font-size:0.72rem; font-weight:700; text-transform:uppercase; letter-spacing:0.06em; color:#8e8e98;">Transaksi Lunas</div>
+              <div id="lap-total-trx" style="margin:8px 0 4px; font-size:1.55rem; font-weight:800; color:#f4f4f5; letter-spacing:-0.02em;">0 Trx</div>
+              <div id="lap-trx-batal" style="font-size:0.78rem; color:#71717a;">0 pending / dibatalkan</div>
+            </div>
+
+            <div style="background:#141416; border:1px solid #26262a; border-left:3px solid #eab308; border-radius:14px; padding:18px 20px;">
+              <div style="font-size:0.72rem; font-weight:700; text-transform:uppercase; letter-spacing:0.06em; color:#8e8e98;">Rata-rata Order</div>
+              <div id="lap-avg-order" style="margin:8px 0 4px; font-size:1.55rem; font-weight:800; color:#fbbf24; letter-spacing:-0.02em;">Rp 0</div>
+              <div style="font-size:0.78rem; color:#71717a;">Per transaksi lunas</div>
+            </div>
+
+            <div style="background:#141416; border:1px solid #26262a; border-left:3px solid #38bdf8; border-radius:14px; padding:18px 20px;">
+              <div style="font-size:0.72rem; font-weight:700; text-transform:uppercase; letter-spacing:0.06em; color:#8e8e98;">Item Terjual</div>
+              <div id="lap-total-items" style="margin:8px 0 4px; font-size:1.55rem; font-weight:800; color:#38bdf8; letter-spacing:-0.02em;">0 Porsi</div>
+              <div id="lap-top-channel" style="font-size:0.78rem; color:#71717a;">Dominan: -</div>
+            </div>
+          </div>
+
+          <!-- Breakdown Metode Pembayaran & Top 5 Menu -->
+          <div style="display:grid; grid-template-columns:repeat(auto-fit, minmax(320px, 1fr)); gap:16px; margin-bottom:18px;">
+            <div style="background:#141416; border:1px solid #26262a; border-radius:16px; padding:20px;">
+              <h4 style="margin:0 0 14px; font-size:0.98rem; font-weight:700; color:#f4f4f5;">Rincian Metode Pembayaran</h4>
+              <div id="lap-payment-breakdown" style="display:flex; flex-direction:column; gap:12px;">
+                <p style="margin:0; font-size:0.85rem; color:#71717a;">Memuat data...</p>
+              </div>
+            </div>
+
+            <div style="background:#141416; border:1px solid #26262a; border-radius:16px; padding:20px;">
+              <h4 style="margin:0 0 14px; font-size:0.98rem; font-weight:700; color:#f4f4f5;">Top 5 Menu Terlaris</h4>
+              <div id="lap-top-menus" style="display:flex; flex-direction:column; gap:8px;">
+                <p style="margin:0; font-size:0.85rem; color:#71717a;">Memuat data...</p>
+              </div>
+            </div>
+          </div>
+
+          <!-- Tabel Rekap Harian -->
+          <div style="background:#141416; border:1px solid #26262a; border-radius:16px; overflow:hidden;">
+            <div style="padding:16px 20px; border-bottom:1px solid #26262a; display:flex; justify-content:space-between; align-items:center;">
+              <h4 style="margin:0; font-size:0.98rem; font-weight:700; color:#f4f4f5;">Rekap Pemasukan Harian</h4>
+              <span id="lap-range-label" style="font-size:0.78rem; color:#a1a1aa; background:#1e1e22; border:1px solid #2e2e34; padding:4px 10px; border-radius:8px;"></span>
+            </div>
+
+            <div style="overflow-x:auto;">
+              <table style="width:100%; border-collapse:collapse; font-size:0.86rem;">
+                <thead>
+                  <tr style="background:#19191d; border-bottom:1px solid #26262a; color:#8e8e98; font-size:0.74rem; text-transform:uppercase; letter-spacing:0.05em;">
+                    <th style="padding:12px 18px; text-align:left;">Tanggal</th>
+                    <th style="padding:12px 18px; text-align:left;">Transaksi</th>
+                    <th style="padding:12px 18px; text-align:left;">Tunai</th>
+                    <th style="padding:12px 18px; text-align:left;">QRIS / Transfer</th>
+                    <th style="padding:12px 18px; text-align:left;">Diskon</th>
+                    <th style="padding:12px 18px; text-align:right;">Total Pemasukan</th>
+                  </tr>
+                </thead>
+                <tbody id="lap-daily-tbody">
+                  <tr>
+                    <td colspan="6" style="text-align:center; padding:28px; color:#71717a;">Memuat data transaksi...</td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </section>
+
+        <!-- 6. Pengaturan (Aktif Penuh di Tahap 1) -->
+        <section data-page="pengaturan" hidden>
+          <div class="grid-2">
+            <!-- Tambah Akun Admin -->
+            <div class="panel-card">
+              <div class="panel-head">
+                <h3>Tambah Akun Admin / Kasir</h3>
+                <p>Dukungan multi-admin untuk operasional kasir paralel.</p>
+              </div>
+              <form id="add-admin-form" autocomplete="off">
+                <div class="field">
+                  <label for="new-admin-name">Nama Lengkap</label>
+                  <input type="text" id="new-admin-name" placeholder="Contoh: Raka (Kasir Malam)" required />
+                </div>
+                <div class="field">
+                  <label for="new-admin-username">Username Login</label>
+                  <input type="text" id="new-admin-username" placeholder="Huruf kecil tanpa spasi" required />
+                </div>
+                <div class="field">
+                  <label for="new-admin-password">Password (Minimal 6 karakter)</label>
+                  <input type="password" id="new-admin-password" placeholder="••••••••" required />
+                </div>
+                <div class="field">
+                  <label for="new-admin-role">Role Akses</label>
+                  <select id="new-admin-role">
+                    <option value="Kasir">Kasir</option>
+                    <option value="Admin">Admin</option>
+                    <option value="Owner">Owner</option>
+                  </select>
+                </div>
+                <button type="submit" class="btn btn-gold">Simpan Akun Baru</button>
+              </form>
+            </div>
+
+            <!-- Ganti Password Sendiri -->
+            <div class="panel-card">
+              <div class="panel-head">
+                <h3>Keamanan Akun Saya</h3>
+                <p>Perbarui password akun yang sedang Anda gunakan saat ini.</p>
+              </div>
+              <form id="change-password-form">
+                <div class="field">
+                  <label for="old-password">Password Lama</label>
+                  <input type="password" id="old-password" placeholder="Masukkan password lama" required />
+                </div>
+                <div class="field">
+                  <label for="new-password">Password Baru</label>
+                  <input type="password" id="new-password" placeholder="Minimal 6 karakter" required />
+                </div>
+                <button type="submit" class="btn btn-gold">Perbarui Password</button>
+              </form>
+            </div>
+          </div>
+
+          <!-- Daftar Akun Terdaftar -->
+          <div class="panel-card mt-20">
+            <div class="panel-head">
+              <h3>Daftar Akun Admin Terdaftar</h3>
+              <p>Password disimpan dalam bentuk hash SHA-256 (tidak pernah disimpan sebagai teks polos).</p>
+            </div>
+            <div class="table-wrap">
+              <table class="data-table">
+                <thead>
+                  <tr>
+                    <th>Admin ID</th>
+                    <th>Nama</th>
+                    <th>Username</th>
+                    <th>Role</th>
+                    <th>Status</th>
+                    <th>Aksi</th>
+                  </tr>
+                </thead>
+                <tbody id="admin-accounts-tbody"></tbody>
+              </table>
+            </div>
+          </div>
+        </section>
+      </main>
+    </div>
+
+    <!-- Bottom Navigation Khusus Mobile -->
+    <nav class="bottom-nav" aria-label="Navigasi Mobile">
+      <button type="button" data-nav="dashboard" class="bnav-btn active">
+        <span class="bnav-ico">◈</span>
+        <span>Home</span>
+      </button>
+      <button type="button" data-nav="transaksi-baru" class="bnav-btn">
+        <span class="bnav-ico">＋</span>
+        <span>Kasir</span>
+      </button>
+      <button type="button" data-nav="riwayat" class="bnav-btn">
+        <span class="bnav-ico">☰</span>
+        <span>Riwayat</span>
+      </button>
+      <button type="button" data-nav="menu" class="bnav-btn">
+        <span class="bnav-ico">❖</span>
+        <span>Menu</span>
+      </button>
+      <button type="button" id="mobile-more-btn" class="bnav-btn">
+        <span class="bnav-ico">•••</span>
+        <span>Lainnya</span>
+      </button>
+    </nav>
+
+    <!-- Bottom Sheet Drawer "Lainnya" untuk Mobile -->
+    <div id="mobile-drawer-backdrop" class="drawer-backdrop" hidden>
+      <div class="bottom-sheet" role="dialog" aria-modal="true">
+        <div class="sheet-handle"></div>
+        <div class="sheet-profile">
+          <div class="avatar-circle" data-admin-initial>W</div>
+          <div>
+            <strong data-admin-name>-</strong>
+            <div class="text-muted-sm"><span data-admin-role>-</span> • <span data-device-id>-</span></div>
+          </div>
+        </div>
+        <div class="sheet-actions">
+          <button type="button" data-nav="laporan" class="sheet-item">▤ Laporan Pemasukan</button>
+          <button type="button" data-nav="pengaturan" class="sheet-item">⚙ Pengaturan &amp; Akun Admin</button>
+          <button type="button" data-action="logout" class="sheet-item danger">Logout</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Urutan pemuatan wajib: config.js -> data.js -> menu.js -> laporan.js -> pos.js -> dashboard.js -> app.js -->
+  <script src="js/config.js"></script>
+  <script src="js/data.js"></script>
+  <script src="js/menu.js"></script>
+  <script src="js/laporan.js"></script>
+  <script src="js/pos.js"></script>
+  <script src="js/dashboard.js"></script>
+  <script src="js/app.js"></script>
+</body>
+</html>
